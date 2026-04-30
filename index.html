@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador de Gravidade</title>
+    <style>
+        body { text-align: center; font-family: sans-serif; background: #111; color: white; }
+        canvas { background: #222; border: 2px solid #555; display: block; margin: 20px auto; }
+        button { padding: 10px 20px; cursor: pointer; font-size: 16px; margin: 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>Simulador de Gravidade</h1>
+    <p>Escolha o planeta e clique no canvas para soltar a bola!</p>
+   
+    <button onclick="setGravity(0.2, '#bbbbbb')">Lua (1.6m/s², Cinza)</button>
+    <button onclick="setGravity(0.98, '#22a6ff')">Terra (9.8m/s², Azul)</button>
+    <button onclick="setGravity(2.48, '#ff9966')">Júpiter (24.8m/s², Laranja)</button>
+
+    <canvas id="simulador" width="600" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('simulador');
+        const ctx = canvas.getContext('2d');
+
+        let g = 0.98; // Gravidade inicial (Terra)
+        let corBola = "#00ff88"
+        let y = 50;   // Posição inicial Y
+        let v = 0;    // Velocidade inicial
+        const raio = 20;
+
+        function setGravity(valor, cor) {
+            g = valor;
+            corBola = cor;
+            reset();
+        }
+
+        function reset() {
+            y = 50;
+            v = 0;
+        }
+
+        function draw() {
+            // Limpa o canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Lógica da física
+            v += g; // Aceleração
+            y += v; // Movimento
+
+            // Colisão com o chão
+            if (y + raio > canvas.height) {
+                y = canvas.height - raio;
+                v *= -0.7; // Perde 30% da força ao quicar (elasticidade)
+            }
+
+            // Desenha a bola
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, y, raio, 0, Math.PI * 2);
+            ctx.fillStyle = corBola;
+            ctx.fill();
+            ctx.closePath();
+
+            requestAnimationFrame(draw); // Cria o loop de animação
+        }
+
+        // Resetar ao clicar no canvas
+        canvas.addEventListener('mousedown', reset);
+
+        draw();
+    </script>
+</body>
+</html>
